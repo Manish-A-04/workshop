@@ -3,10 +3,10 @@ from pydantic import BaseModel
 import joblib
 import pandas as pd
 
-# Initialize FastAPI app
+
 app = FastAPI(title="Traffic Volume Prediction API")
 
-# Load the trained model pipeline
+
 try:
     model_pipeline = joblib.load('traffic_model_pipeline.joblib')
     print("Model pipeline loaded successfully.")
@@ -24,7 +24,7 @@ class TrafficData(BaseModel):
     clouds_all: int = 40
     weather_main: str = 'Clouds'
     hour: int = 9
-    day_of_week: int = 1 # Tuesday
+    day_of_week: int = 1
     month: int = 10
     is_rush_hour: int = 1
 
@@ -38,7 +38,7 @@ class TrafficData(BaseModel):
                 "clouds_all": 75,
                 "weather_main": "Clouds",
                 "hour": 17,
-                "day_of_week": 0, # Monday
+                "day_of_week": 0, 
                 "month": 6,
                 "is_rush_hour": 1
             }
@@ -59,13 +59,12 @@ def predict_traffic_volume(data: TrafficData):
     if not model_pipeline:
          return {"error": "Model not loaded. Please check API server logs."}
 
-    # Convert the Pydantic model to a pandas DataFrame
+
     input_df = pd.DataFrame([data.model_dump()])
 
-    # Make a prediction
+
     try:
         prediction = model_pipeline.predict(input_df)
-        # The output of predict is a numpy array, get the first element
         predicted_volume = int(prediction[0])
         return {"predicted_traffic_volume": predicted_volume}
     except Exception as e:

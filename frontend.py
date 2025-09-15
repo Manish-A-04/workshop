@@ -2,16 +2,14 @@ import streamlit as st
 import requests
 import json
 
-# Set the title of the Streamlit app
 st.set_page_config(page_title="Metro Traffic Volume Predictor", layout="wide")
-st.title("🚇 Metro Interstate Traffic Volume Predictor")
+st.title("Metro Interstate Traffic Volume Predictor")
 
 st.markdown("""
 This app predicts the hourly traffic volume on a metropolitan interstate highway.
 Use the sidebar to input the conditions and see the predicted traffic volume.
 """)
 
-# --- Sidebar for user inputs ---
 st.sidebar.header("Input Features")
 
 holiday_options = ['None', 'Martin Luther King Jr Day', 'Columbus Day',
@@ -31,7 +29,6 @@ def user_input_features():
     """
     holiday = st.sidebar.selectbox("Holiday", holiday_options)
     temp_f = st.sidebar.slider("Temperature (°F)", min_value=-20, max_value=120, value=75)
-    # Convert Fahrenheit to Kelvin for the model
     temp_k = round((temp_f - 32) * 5/9 + 273.15, 2)
 
     weather_main = st.sidebar.selectbox("Main Weather Condition", weather_options)
@@ -40,14 +37,12 @@ def user_input_features():
     day_of_week = st.sidebar.selectbox("Day of the Week", options=list(day_options.keys()), format_func=lambda x: day_options[x])
     month = st.sidebar.slider("Month of the Year", min_value=1, max_value=12, value=10)
 
- # Determine if it's rush hour based on the hour
     is_rush_hour = 1 if (7 <= hour <= 9) or (16 <= hour <= 18) else 0
 
-    # Create a dictionary of the features for the API
     data = {
         'holiday': holiday,
         'temp': temp_k,
-        'rain_1h': 0.0, # Simplified for this UI, assuming no rain/snow
+        'rain_1h': 0.0, 
         'snow_1h': 0.0,
         'clouds_all': clouds_all,
         'weather_main': weather_main,
@@ -62,7 +57,6 @@ input_data = user_input_features()
 
 st.subheader("Current Input Parameters")
 
-# Display inputs in a more organized way
 col1, col2, col3 = st.columns(3)
 with col1:
     st.info(f"*Temperature:* {input_data['temp']} K")
@@ -75,15 +69,11 @@ with col3:
     st.info(f"*Rush Hour:* {'Yes' if input_data['is_rush_hour'] == 1 else 'No'}")
 
 
-# Predict button
 if st.button("Predict Traffic Volume", key="predict_button"):
-    # URL of the FastAPI endpoint
-    # When running locally, this is typically the address
     api_url = "http://127.0.0.1:8000/predict"
     try:
-        # Make the POST request to the API
         response = requests.post(api_url, data=json.dumps(input_data))
-        response.raise_for_status() # Raise an exception for bad status codes
+        response.raise_for_status()
 
         prediction = response.json()
         volume = prediction.get('predicted_traffic_volume', 'N/A')
