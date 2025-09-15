@@ -265,8 +265,4 @@ print(response.json())
 
 ---
 
-✨ Built with ❤️ for applied AI & ML deployment.
-
----
-
-Would you like me to also generate a **requirements.txt** automatically (based on your code) so it’s ready for deployment?
+* By AI Club
